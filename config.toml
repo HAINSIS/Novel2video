@@ -1,0 +1,96 @@
+### novel2video — Tier 1 (animated audiobook) configuration
+### Every value here has a built-in default; delete a key to fall back to it.
+
+[voice]
+# List all voices:  python build.py --voices
+name   = "en-US-AriaNeural"
+rate   = "+0%"      # "-20%" slower, "+15%" faster
+volume = "+0%"
+pitch  = "+0Hz"
+# Read the chapter title aloud before the body.
+speak_title = true
+
+[voice.dialogue]
+# Optional second voice for quoted dialogue. Leave empty to reuse [voice].
+name  = ""
+rate  = "+0%"
+pitch = "+0Hz"
+
+[pacing]
+lead_in          = 0.8   # silence before narration starts
+sentence_pause   = 0.28  # between cards inside one paragraph
+paragraph_pause  = 0.70  # between paragraphs
+scene_break_pause= 1.70  # at *** dividers
+title_hold       = 3.20  # minimum title card duration
+outro_hold       = 3.00
+tail             = 1.20  # silence after the last word
+
+[card]
+# A "card" is one on-screen block of text.
+max_chars     = 190
+max_sentences = 2
+
+[tts]
+# edge-tts is a free public service and rate-limits long chapters. If a run dies
+# with "Cannot connect to host speech.platform.bing.com", drop concurrency to 2
+# or 1. Slower, but it finishes. Retries use exponential backoff up to 30s.
+concurrency = 3
+retries     = 6
+
+[video]
+width  = 1920
+height = 1080
+fps    = 30
+crf    = 20         # lower = better quality, bigger file (18-24 sane)
+preset = "medium"   # ultrafast | veryfast | fast | medium | slow
+
+[style]
+font            = "Georgia"
+font_size       = 54
+title_font      = "Georgia"
+title_size      = 100
+author_size     = 42
+spoken_color    = "FFFFFF"   # word already narrated
+unspoken_color  = "7E848E"   # word not yet narrated
+dialogue_color  = "FFD98A"   # spoken colour for quoted dialogue
+accent          = "7AA2F7"
+outline         = 3
+shadow          = 2
+margin_h        = 260        # left/right text margin
+margin_v        = 250        # distance from bottom
+line_spacing    = 12
+
+[background]
+# Procedural animated gradient — no image assets required.
+colors   = ["0F0C29", "302B63", "24243E"]
+speed    = 0.006   # gradient drift; keep small or it looks like a screensaver
+grain     = 5      # film grain strength, 0 disables
+vignette = true
+
+[waveform]
+enabled = true
+height  = 90
+color   = "7AA2F7"
+opacity = 0.5
+margin  = 70       # distance from bottom edge
+
+[audio]
+# edge-tts returns speech around -25 dB RMS, which plays back noticeably quiet.
+# loudnorm lifts it to broadcast loudness. -16 LUFS suits YouTube/desktop.
+normalize   = true
+target_lufs = -16
+peak_db     = -1.5
+
+[progress]
+# Thin bar along the bottom edge that fills over the chapter's runtime.
+enabled = true
+height  = 4
+color   = ""     # empty = use style.accent
+alpha   = 48     # 0 = opaque, 255 = invisible
+
+[music]
+# Optional ambient bed. Loops automatically to fill the runtime.
+enabled = false
+path    = ""       # e.g. "assets/music/ambient.mp3"
+gain_db = -26      # static attenuation
+duck    = true     # sidechain-compress the music under narration
